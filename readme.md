@@ -1,4 +1,6 @@
-﻿# garden · 小智智慧庭院
+# garden · 小智智慧庭院
+
+[![SoC](https://img.shields.io/badge/ESP--IDF-ESP32--S3_Master%2FSlave-E7352C.svg)](#) [![AIoT](https://img.shields.io/badge/AIoT-MQTT_%7C_MCP_%7C_Local_Safety-2E8B57.svg)](#)
 
 基于 **ESP32-S3 小智语音主机** + **ESP32-S3 庭院从机** + **MQTT / MCP / WS2812B** 的智慧庭院系统（论文项目：「云亭智联」AIoT 智慧庭院）。
 
