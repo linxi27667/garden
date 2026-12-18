@@ -8,12 +8,14 @@ import zipfile
 import os
 import shutil
 import re
+import tempfile
 from xml.etree import ElementTree as ET
 
 # 路径配置
-DOCX_PATH = r'E:\MCU\esp32\xiaozhi\garden\云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文.docx'
-TEMP_DIR = r'E:\MCU\esp32\xiaozhi\garden\temp_docx_modify'
-OUTPUT_PATH = r'E:\MCU\esp32\xiaozhi\garden\云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文_优化版.docx'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DOCX_PATH = os.path.join(BASE_DIR, '云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文.docx')
+TEMP_DIR = os.path.join(tempfile.gettempdir(), 'garden_docx_modify')
+OUTPUT_PATH = os.path.join(BASE_DIR, '云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文_优化版.docx')
 
 # 图片预留接口模板
 IMAGE_PLACEHOLDER_TEMPLATE = """
@@ -338,33 +340,34 @@ def main():
     print("开始优化论文...")
     print("=" * 50)
     
-    # 1. 解压docx文件
-    extract_docx()
-    
-    # 2. 读取document.xml
-    content = read_document_xml()
-    
-    # 3. 修正舵机描述
-    content = fix_servo_description(content)
-    
-    # 4. 优化AI对话描述
-    content = update_ai_dialogue_section(content)
-    
-    # 5. 添加能耗追踪功能
-    content = add_energy_tracking(content)
-    
-    # 6. 添加图片预留接口
-    for placeholder in IMAGE_PLACEHOLDERS:
-        content = add_image_placeholder(content, placeholder)
-    
-    # 7. 写入修改后的document.xml
-    write_document_xml(content)
-    
-    # 8. 重新打包docx
-    repack_docx()
-    
-    # 9. 清理临时文件
-    # shutil.rmtree(TEMP_DIR)  # 保留临时文件供调试
+    try:
+        # 1. 解压docx文件
+        extract_docx()
+        
+        # 2. 读取document.xml
+        content = read_document_xml()
+        
+        # 3. 修正舵机描述
+        content = fix_servo_description(content)
+        
+        # 4. 优化AI对话描述
+        content = update_ai_dialogue_section(content)
+        
+        # 5. 添加能耗追踪功能
+        content = add_energy_tracking(content)
+        
+        # 6. 添加图片预留接口
+        for placeholder in IMAGE_PLACEHOLDERS:
+            content = add_image_placeholder(content, placeholder)
+        
+        # 7. 写入修改后的document.xml
+        write_document_xml(content)
+        
+        # 8. 重新打包docx
+        repack_docx()
+    finally:
+        # 9. 清理临时文件
+        shutil.rmtree(TEMP_DIR, ignore_errors=True)
     
     print("=" * 50)
     print("论文优化完成！")

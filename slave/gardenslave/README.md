@@ -206,7 +206,7 @@ gardenslave/
 ## 注意事项
 
 1. **WiFi必须相同**：从机和主机必须连接同一个WiFi路由器
-2. **MQTT Broker**：默认使用 `8.134.167.240:1883`，可修改
+2. **MQTT Broker**：请在 `main/APP/Src/mqtt_receive.c` 配置 `MQTT_BROKER_URI`（默认占位 `mqtt://YOUR_MQTT_BROKER:1883`），确保与主机一致
 3. **安防总闸**：继电器为高电平导通，GPIO17 上电默认高电平保持庭院总闸供电；火灾时拉低切断庭院负载
 4. **舵机供电**：舵机需要独立5V供电，ESP32的3.3V不足
 5. **DHT11时序**：读取时阻塞CPU约20ms，已绑定到Core 1

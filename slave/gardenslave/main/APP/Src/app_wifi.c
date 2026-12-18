@@ -12,9 +12,13 @@
 
 static const char *TAG = "APP_WIFI";
 
-// 在这里修改你的网络配置
-#define ROUTER_SSID      "Ll"
-#define ROUTER_PASSWORD  "ljc12345"
+// 在这里修改你的网络配置（或通过编译参数覆盖 ROUTER_SSID / ROUTER_PASSWORD）
+#ifndef ROUTER_SSID
+#define ROUTER_SSID      "YOUR_WIFI_SSID"
+#endif
+#ifndef ROUTER_PASSWORD
+#define ROUTER_PASSWORD  "YOUR_WIFI_PASSWORD"
+#endif
 #define MAX_RETRY_TIMES  5
 
 void App_WiFi_System_Init(void) {

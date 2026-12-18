@@ -4,6 +4,7 @@
 小智 IoT MQTT 自动化调试脚本
 模拟：从机上线 -> 主机发现 -> 主机控制 -> 从机响应
 """
+import os
 import paho.mqtt.client as mqtt
 import time
 import threading
@@ -13,8 +14,8 @@ import io
 # 确保输出使用 UTF-8
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
-BROKER = "127.0.0.1"
-PORT = 1883
+BROKER = os.environ.get("MQTT_BROKER", "127.0.0.1")
+PORT = int(os.environ.get("MQTT_PORT", "1883"))
 
 events = []
 

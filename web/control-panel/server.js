@@ -5,7 +5,10 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const PASSWORD = process.env.PANEL_PASSWORD || 'ljc12345';
+const PASSWORD = process.env.PANEL_PASSWORD || '';
+if (!PASSWORD) {
+  console.warn('[security] PANEL_PASSWORD is not set; /api/login will reject all logins until configured.');
+}
 const SESSION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const SESSIONS = new Map();
 
@@ -117,7 +120,10 @@ const server = http.createServer((req, res) => {
     req.on('end', () => {
       try {
         const { password } = JSON.parse(body);
-        if (password === PASSWORD) {
+        if (!PASSWORD) {
+          res.writeHead(503, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, message: '服务端未配置 PANEL_PASSWORD 环境变量' }));
+        } else if (typeof password === 'string' && password === PASSWORD) {
           const token = genToken();
           addSession(token);
           res.writeHead(200, { 'Content-Type': 'application/json', 'Set-Cookie': 'token=' + token + '; Path=/; Max-Age=86400; HttpOnly; SameSite=Lax' });

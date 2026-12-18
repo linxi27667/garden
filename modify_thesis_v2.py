@@ -3,10 +3,12 @@ import zipfile
 import os
 import shutil
 import re
+import tempfile
 
-DOCX_PATH = r'E:\MCU\esp32\xiaozhi\garden\云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文.docx'
-TEMP_DIR = r'E:\MCU\esp32\xiaozhi\garden\temp_docx_modify'
-OUTPUT_PATH = r'E:\MCU\esp32\xiaozhi\garden\云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文_优化版.docx'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DOCX_PATH = os.path.join(BASE_DIR, '云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文.docx')
+TEMP_DIR = os.path.join(tempfile.gettempdir(), 'garden_docx_modify_v2')
+OUTPUT_PATH = os.path.join(BASE_DIR, '云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文_优化版.docx')
 
 IMAGE_PLACEHOLDER_TEMPLATE = """
 <w:p>
@@ -175,17 +177,20 @@ def repack_docx():
 def main():
     print("开始优化论文...")
     
-    extract_docx()
-    content = read_document_xml()
-    content = fix_servo_description(content)
-    content = update_ai_dialogue_section(content)
-    content = add_energy_tracking(content)
-    
-    for placeholder in IMAGE_PLACEHOLDERS:
-        content = add_image_placeholder(content, placeholder)
-    
-    write_document_xml(content)
-    repack_docx()
+    try:
+        extract_docx()
+        content = read_document_xml()
+        content = fix_servo_description(content)
+        content = update_ai_dialogue_section(content)
+        content = add_energy_tracking(content)
+        
+        for placeholder in IMAGE_PLACEHOLDERS:
+            content = add_image_placeholder(content, placeholder)
+        
+        write_document_xml(content)
+        repack_docx()
+    finally:
+        shutil.rmtree(TEMP_DIR, ignore_errors=True)
     
     print("论文优化完成！")
 

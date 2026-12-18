@@ -1,0 +1,130 @@
+name: Hygiene & Syntax CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene-and-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: UTF-8 and zero-leak check
+        shell: python
+        run: |
+          import re
+          import subprocess
+          import sys
+          import zipfile
+          from pathlib import Path
+
+          files = [
+              f.decode('utf-8')
+              for f in subprocess.check_output(['git', 'ls-files', '-z']).split(b'\x00')
+              if f
+          ]
+
+          forbidden = {
+              'broker_ip': re.compile('8\\.134\\.' + '167\\.240'),
+              'wifi_pw': re.compile('ljc' + '12345', re.I),
+              'wifi_ssid': re.compile('ROUTER_SSID\\s+"' + 'Ll"'),
+              'user_id': re.compile('308' + '17'),
+              'user_name': re.compile('juncheng' + '\\.liu', re.I),
+              'co_zh': re.compile('高' + '昌'),
+              'co_py': re.compile('gao' + 'chang', re.I),
+              'local_path': re.compile(
+                  r'(?:[CDEFcdef]:[/\\]+Us' + r'ers[/\\]+|[Ee]:[/\\]+MC' + r'U[/\\]+)'
+              ),
+              'token': re.compile(
+                  '(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|'
+                  'BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY)'
+              ),
+          }
+
+          binary_exts = {
+              '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.bmp',
+              '.bin', '.ogg', '.mp3', '.wav', '.p3', '.ttf', '.otf',
+              '.woff', '.woff2', '.pdf', '.zip', '.7z', '.elf',
+          }
+
+          errors = []
+          for fn in files:
+              p = Path(fn)
+              if not p.exists():
+                  continue
+              if p.suffix.lower() == '.docx':
+                  with zipfile.ZipFile(p) as z:
+                      for zn in z.namelist():
+                          if zn.endswith(('.xml', '.rels')):
+                              txt = z.read(zn).decode('utf-8')
+                              for name, rx in forbidden.items():
+                                  if rx.search(txt):
+                                      errors.append(f'{fn}::{zn} matched {name}')
+                  continue
+              if p.suffix.lower() in binary_exts:
+                  continue
+              raw = p.read_bytes()
+              if b'\x00' in raw[:4096]:
+                  continue
+              try:
+                  txt = raw.decode('utf-8')
+              except UnicodeDecodeError as exc:
+                  errors.append(f'{fn}: invalid UTF-8 ({exc})')
+                  continue
+              for idx, line in enumerate(txt.splitlines(), 1):
+                  for name, rx in forbidden.items():
+                      if rx.search(line):
+                          errors.append(f'{fn}:{idx} matched {name}')
+
+          if errors:
+              print('\n'.join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f'Checked {len(files)} tracked files: valid UTF-8 and zero leaks.')
+
+      - name: Python syntax check
+        run: |
+          python - << 'EOF'
+          import py_compile
+          import subprocess
+
+          py_files = [
+              f.decode('utf-8')
+              for f in subprocess.check_output(['git', 'ls-files', '-z', '*.py']).split(b'\x00')
+              if f
+          ]
+          for fn in py_files:
+              py_compile.compile(fn, doraise=True)
+          print(f'Compiled {len(py_files)} Python files cleanly.')
+          EOF
+
+      - name: JavaScript syntax check
+        run: |
+          node -e '
+            const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            const files = execFileSync("git", ["ls-files", "*.js", "*.mjs"], { encoding: "utf8" })
+              .trim().split(/\r?\n/).filter(Boolean);
+            for (const f of files) {
+              execFileSync(process.execPath, ["--check", f], { stdio: "inherit" });
+            }
+            console.log(`Syntax-checked ${files.length} JS/MJS files cleanly.`);
+          '

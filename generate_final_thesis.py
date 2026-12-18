@@ -6,7 +6,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 import os
 
-OUTPUT_PATH = r'E:\MCU\esp32\xiaozhi\garden\云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文_最终版.docx'
+OUTPUT_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '云亭智联·大模型驱动的AIoT智慧庭院生态平台_论文_最终版.docx')
 
 def set_cell_shading(cell, color):
     shading = cell._element.get_or_add_tcPr()
@@ -388,8 +388,8 @@ def create_thesis():
     add_paragraph(doc, '系统使用自建 MQTT Broker 作为消息中转枢纽，支持 TCP 与 WebSocket 双通道接入，配置如下：')
     
     add_table(doc, ['配置项', '值'], [
-        ['TCP 地址', 'mqtt://8.134.167.240:1883'],
-        ['WebSocket 地址', 'ws://8.134.167.240:9001'],
+        ['TCP 地址', 'mqtt://<your-mqtt-broker>:1883'],
+        ['WebSocket 地址', 'ws://<your-mqtt-broker>:9001'],
         ['主机 Client ID', 'xiaozhi_master_esp32'],
         ['从机 Client ID', 'xiaozhi_slave_<MAC>'],
         ['Keepalive', '30 秒'],

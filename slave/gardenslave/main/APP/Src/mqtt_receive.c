@@ -25,7 +25,9 @@ static emergency_event_cb_t s_emergency_cb = NULL;
 #define DEVICE_NAME "智慧庭院"
 #define TOTAL_GPIO_COUNT 8
 
-#define MQTT_BROKER_URI     "mqtt://8.134.167.240"
+#ifndef MQTT_BROKER_URI
+#define MQTT_BROKER_URI     "mqtt://YOUR_MQTT_BROKER"
+#endif
 #define MQTT_BROKER_PORT    1883
 #define SERVO_GPIO_INDEX_BASE (LIGHT_COUNT + RELAY_COUNT)
 

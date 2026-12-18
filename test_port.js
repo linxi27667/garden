@@ -1,8 +1,8 @@
 import net from 'net';
 
 const client = new net.Socket();
-const HOST = '8.134.167.240';
-const PORT = 1883;
+const HOST = process.env.MQTT_HOST || '127.0.0.1';
+const PORT = Number(process.env.MQTT_PORT || 1883);
 
 console.log(`Testing connection to ${HOST}:${PORT}...`);
 

@@ -225,9 +225,13 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base,
     }
 }
 
+#ifndef IOT_MQTT_BROKER_URI
+#define IOT_MQTT_BROKER_URI "mqtt://YOUR_MQTT_BROKER"
+#endif
+
 static bool HW_MQTT_Init(void) {
     esp_mqtt_client_config_t mqtt_cfg = {
-        .broker.address.uri = "mqtt://8.134.167.240",  // 自己的服务器
+        .broker.address.uri = IOT_MQTT_BROKER_URI,  // Configure your MQTT broker URI before flashing
         .broker.address.port = 1883,
         .credentials.client_id = "xiaozhi_master_esp32",   // 唯一 ID 避免冲突
         .session.keepalive = 30,

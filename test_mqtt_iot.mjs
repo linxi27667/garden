@@ -2,7 +2,7 @@ import mqtt from 'mqtt';
 import { EventEmitter } from 'events';
 
 // ================= 配置区 =================
-const BROKER_URL = 'mqtt://8.134.167.240:1883';  // 阿里云服务器 IP
+const BROKER_URL = process.env.MQTT_BROKER_URL || 'mqtt://127.0.0.1:1883';  // 可通过 MQTT_BROKER_URL 覆盖
 const TEST_TIMEOUT_MS = 3000;  // 每条命令等待响应的超时时间
 
 // ================= 命令码定义 =================
@@ -242,7 +242,7 @@ async function runTests() {
   } else {
     console.log('  多项测试失败，请检查:');
     console.log('    1. ESP32 设备是否在线并连接到同一 broker');
-    console.log('    2. broker IP 是否正确 (当前: 192.168.1.100)');
+    console.log(`    2. broker URL 是否正确 (当前: ${BROKER_URL})`);
     console.log('    3. 设备固件是否正常响应 MQTT 命令');
   }
 

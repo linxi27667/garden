@@ -1,7 +1,7 @@
 import mqtt from 'mqtt';
 
 // ================= 配置区 =================
-const BROKER_URL = 'mqtt://8.134.167.240:1883';  // 阿里云服务器 IP
+const BROKER_URL = process.env.MQTT_BROKER_URL || 'mqtt://127.0.0.1:1883';  // 可通过 MQTT_BROKER_URL 覆盖
 
 // ================= 命令码定义 =================
 const CMD = {

@@ -82,9 +82,10 @@ flowchart LR
 | `main/` | 小智主机：语音、MCP、garden 工具、MQTT 控制器 |
 | `slave/gardenslave/` | 庭院从机：执行器、传感器、自动与能耗 |
 | `shared/mqtt_iot_protocol.h` | 主从共用 Topic / 命令码 |
-| `web/` | MQTT.js 面板与 control-panel |
-| `论文.md` / `演示流程.md` | 论文与演示脚本 |
-| `MCU_ENERGY_PROTOCOL(1).md` | 能耗协议 |
+| `web/` | 静态 MQTT.js 调试页面与 `control-panel/` 控制中心 |
+| `test_mqtt_*.py` / `*.mjs` / `test_port.js` | MQTT 协议联调、模拟器与连通性自测脚本 |
+| `论文.md` / `演示流程.md` | 论文正稿与现场演示流程脚本 |
+| `MCU_ENERGY_PROTOCOL(1).md` | 从机能耗计量与 NVS/MQTT 上报协议 |
 
 ## 能力速览
 
@@ -97,10 +98,29 @@ flowchart LR
 | 求助告警 | 按钮 → MQTT emergency + 主机播报 |
 | 能耗追踪 | 功率×时间积分，NVS + MQTT |
 
+## 快速配置
+
+1. **Wi-Fi 与 MQTT Broker（固件烧录前配置）**
+   - 主机：`main/APP/Src/app_wifi.c`（`ROUTER_SSID` / `ROUTER_PASSWORD`）与 `main/APP/Src/iot_controller.c`（`IOT_MQTT_BROKER_URI`）
+   - 从机：`slave/gardenslave/main/APP/Src/app_wifi.c`（与主机同网段 SSID/密码）与 `slave/gardenslave/main/APP/Src/mqtt_receive.c`（`MQTT_BROKER_URI`）
+   - 也支持通过编译宏 `#define` 注入，避免将真实凭据提交到代码仓。
+
+2. **Web 控制中心（`web/control-panel/`）**
+
+```bash
+cd web/control-panel
+npm install
+PANEL_PASSWORD="<your-panel-password>" MQTT_BROKER="mqtt://<your-mqtt-broker>" node server.js
+```
+
+3. **协议联调脚本（仓库根目录）**
+
+- Node.js 测试：`MQTT_BROKER_URL="mqtt://127.0.0.1:1883" node test_mqtt_iot.mjs`（同样适用于 `test_mqtt_monitor.mjs`、`test_mqtt_simulator.mjs`）
+- 端口检测：`MQTT_HOST="127.0.0.1" MQTT_PORT=1883 node test_port.js`
+- Python 自动化模拟：`MQTT_BROKER="127.0.0.1" python test_mqtt_auto.py`
+
 ## 远程
 
 ```text
 origin → https://github.com/linxi27667/garden.git
 ```
-
-本地常见路径：`E:\MCU\esp32\xiaozhi\garden`

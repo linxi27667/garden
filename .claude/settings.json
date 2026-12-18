@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(mosquitto_sub --help)",
-      "Bash(docker exec *)"
-    ]
-  }
-}

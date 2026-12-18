@@ -19,3 +19,17 @@ main/mmap_generate_emoji.h
 mmap_generate_*.h
 .clangd
 node_modules/
+__pycache__/
+.pytest_cache/
+Thumbs.db
+.env.*
+*.pem
+*.key
+sdkconfig.local
+.claude/
+.sisyphus/
+.trae/
+temp_docx*/
+temp_thesis_text.txt
+*_优化版.docx
+*_最终版.docx
