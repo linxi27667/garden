@@ -9,7 +9,9 @@
 #include "mcp_server.h"
 #include "assets.h"
 #include "settings.h"
+#ifdef CONFIG_BOARD_TYPE_CUSTOM_ESP32S3_CAM
 #include "iot_controller.h"
+#endif
 
 #include <cstring>
 #include <esp_log.h>
@@ -549,7 +551,9 @@ void Application::InitializeProtocol() {
                     Schedule([display, message = std::string(text->valuestring)]() {
                         display->SetChatMessage("assistant", message.c_str());
                     });
+#ifdef CONFIG_BOARD_TYPE_CUSTOM_ESP32S3_CAM
                     App_IOT_MQTT_Publish_Chat("assistant", text->valuestring);
+#endif
                 }
             }
         } else if (strcmp(type->valuestring, "stt") == 0) {
@@ -559,7 +563,9 @@ void Application::InitializeProtocol() {
                 Schedule([display, message = std::string(text->valuestring)]() {
                     display->SetChatMessage("user", message.c_str());
                 });
+#ifdef CONFIG_BOARD_TYPE_CUSTOM_ESP32S3_CAM
                 App_IOT_MQTT_Publish_Chat("user", text->valuestring);
+#endif
             }
         } else if (strcmp(type->valuestring, "llm") == 0) {
             auto emotion = cJSON_GetObjectItem(root, "emotion");

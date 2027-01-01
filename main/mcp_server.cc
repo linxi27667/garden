@@ -101,7 +101,7 @@ void McpServer::AddCommonTools() {
             });
     }
 
-    auto camera = board.GetCamera();
+    // Camera photo tool disabled on garden host firmware.
 #endif
 
     // Restore the original tools list to the end of the tools list
