@@ -9,7 +9,9 @@
                 "CONFIG_ESP_HOSTED_SDIO_HOST_INTERFACE=y",
                 "CONFIG_ESP_HOSTED_SDIO_4_BIT_BUS=y",
                 "CONFIG_SPI_FLASH_SUPPORT_GD_CHIP=y",
-                "CONFIG_BSP_LCD_TYPE_1024_600=y"
+                "CONFIG_BSP_LCD_TYPE_1024_600=y",
+                "CONFIG_COMPILER_OPTIMIZATION_PERF=n",
+                "CONFIG_COMPILER_OPTIMIZATION_SIZE=y"
             ]
         }
     ]
