@@ -84,6 +84,7 @@ flowchart LR
 | `shared/mqtt_iot_protocol.h` | 主从共用 Topic / 命令码 |
 | `web/` | 静态 MQTT.js 调试页面与 `control-panel/` 控制中心 |
 | `test_mqtt_*.py` / `*.mjs` / `test_port.js` | MQTT 协议联调、模拟器与连通性自测脚本 |
+| `tests/` | 零依赖离线安全状态机、故障注入回归套件与 HTML+SVG 回放 CLI |
 | `论文.md` / `演示流程.md` | 论文正稿与现场演示流程脚本 |
 | `MCU_ENERGY_PROTOCOL(1).md` | 从机能耗计量与 NVS/MQTT 上报协议 |
 
@@ -118,6 +119,16 @@ PANEL_PASSWORD="<your-panel-password>" MQTT_BROKER="mqtt://<your-mqtt-broker>" n
 - Node.js 测试：`MQTT_BROKER_URL="mqtt://127.0.0.1:1883" node test_mqtt_iot.mjs`（同样适用于 `test_mqtt_monitor.mjs`、`test_mqtt_simulator.mjs`）
 - 端口检测：`MQTT_HOST="127.0.0.1" MQTT_PORT=1883 node test_port.js`
 - Python 自动化模拟：`MQTT_BROKER="127.0.0.1" python test_mqtt_auto.py`
+
+4. **离线安全状态机回归与 10 秒演示回放（零外部依赖，无需 Broker）**
+
+```bash
+# 运行全部安全状态机与故障注入离线单元测试
+python -m unittest discover -s tests -v
+
+# 一键演练 6 大场景并生成零 CDN 离线 HTML+SVG 时间线回放报告
+python tests/run_demo.py --html-out garden_safety_timeline.html
+```
 
 ## 远程
 
